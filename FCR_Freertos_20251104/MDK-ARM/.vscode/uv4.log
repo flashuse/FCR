@@ -1,0 +1,178 @@
+*** Using Compiler 'V5.06 update 5 (build 528)', folder: 'D:\Keil_v5\ARM\ARMCC\Bin'
+Build target 'Crawler_V1'
+compiling DJI_Motor.c...
+compiling bsp.c...
+compiling WIT_IMU.c...
+..\USER_BSP\Src\WIT_IMU.c(59): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  										IMU.wx_filted = IMU.wx_alpha*IMU.wx+(1.0-IMU.wx_alpha)*IMU.Last_wx;
+..\USER_BSP\Src\WIT_IMU.c(60): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  										IMU.wy_filted = IMU.wy_alpha*IMU.wy+(1.0-IMU.wy_alpha)*IMU.Last_wy;
+..\USER_BSP\Src\WIT_IMU.c(61): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  										IMU.wz_filted = IMU.wz_alpha*IMU.wz+(1.0-IMU.wz_alpha)*IMU.Last_wz;
+..\USER_BSP\Src\WIT_IMU.c(30): warning:  #550-D: variable "delta_time"  was set but never used
+  								long unsigned long delta_time;
+..\USER_BSP\Src\WIT_IMU.c: 4 warnings, 0 errors
+compiling main.c...
+compiling stm32f4xx_it.c...
+../Core/Src/stm32f4xx_it.c(722): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  		board.temperature = (0.76-(float)ADC1_DATA[16]*(3.3f/4096.0) )/0.0025+25;
+../Core/Src/stm32f4xx_it.c(729): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  		board.battery_voltage = ((float)ADC3_DATA[12] /4096)*3.3*11;
+../Core/Src/stm32f4xx_it.c: 2 warnings, 0 errors
+compiling bsp_can.c...
+compiling robot.c...
+..\USER_BSP\Src\robot.c(188): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  		sigma_mid = 90 - sigma_mid_delta/2.0  + map(SBUS_Channel[11],SBUS_Channel_Min,SBUS_Channel_Max,-45,45) ;
+..\USER_BSP\Src\robot.c(196): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  		sigma_mid = 90 - sigma_mid_delta/2.0 + map(SBUS_Channel[11],SBUS_Channel_Min,SBUS_Channel_Max,-45,45) ;
+..\USER_BSP\Src\robot.c(272): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  		sigma_mid = 90 - sigma_mid_delta/2.0  + map(SBUS_Channel[11],SBUS_Channel_Min,SBUS_Channel_Max,-90,90) ;
+..\USER_BSP\Src\robot.c(387): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  		F_Tx[0] = -(M_z/2)/
+_X -(M_y/2)/L_H ;	//根据力矩计算x方向推力???
+..\USER_BSP\Src\robot.c(387): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  		F_Tx[0] = -(M_z/2)/
+_X -(M_y/2)/
+_H ;	//根据力矩计算x方向推力???
+..\USER_BSP\Src\robot.c(388): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  		F_Tx[1] =  (M_z/2)/
+_X -(M_y/2)/L_H ;	
+..\USER_BSP\Src\robot.c(388): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  		F_Tx[1] =  (M_z/2)/
+_X -(M_y/2)/
+_H ;	
+..\USER_BSP\Src\robot.c(392): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  			F_Tz[0] = F_z/2 + fabs(M_x/
+_H);
+..\USER_BSP\Src\robot.c(398): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  			F_Tz[1] = F_z/2 + fabs(M_x/
+_H);
+..\USER_BSP\Src\robot.c(442): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  	sigma1 = sigma_mid+sigma_mid_delta/2.0;
+..\USER_BSP\Src\robot.c(443): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  	sigma2 = sigma_mid-sigma_mid_delta/2.0;
+..\USER_BSP\Src\robot.c(454): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  	gama1 =0-sigma_mid_delta/2.0;
+..\USER_BSP\Src\robot.c(455): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  	gama2 =0+sigma_mid_delta/2.0;
+..\USER_BSP\Src\robot.c(490): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  			l_wb = 0.5*Cal_l_wb(sigma1,sigma2) +0.5*last_l_wb;
+..\USER_BSP\Src\robot.c(494): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  			W_FL = Motor_gear*(9.55*(30/
+i)*((FCR.Vy+dot_l_wb/2.0)/R_Wheel) + (9.55/R_Wheel)*((D_WheeltoWheel/2)*FCR.Vw)); //rpm
+..\USER_BSP\Src\robot.c(495): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  			W_FR = Motor_gear*(9.55*(30/
+i)*((FCR.Vy+dot_l_wb/2.0)/R_Wheel) - (9.55/R_Wheel)*((D_WheeltoWheel/2)*FCR.Vw));//rpm
+..\USER_BSP\Src\robot.c(496): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  			W_RL = Motor_gear*(9.55*(30/
+i)*((FCR.Vy-dot_l_wb/2.0)/R_Wheel) + (9.55/R_Wheel)*((D_WheeltoWheel/2)*FCR.Vw));//rpm
+..\USER_BSP\Src\robot.c(497): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  			W_RR = Motor_gear*(9.55*(30/
+i)*((FCR.Vy-dot_l_wb/2.0)/R_Wheel) - (9.55/R_Wheel)*((D_WheeltoWheel/2)*FCR.Vw));//rpm
+..\USER_BSP\Src\robot.c(697): warning:  #177-D: variable "wx"  was declared but never referenced
+  	float wx,wy,wz;	//姿态角速度
+..\USER_BSP\Src\robot.c(697): warning:  #177-D: variable "wy"  was declared but never referenced
+  	float wx,wy,wz;	//姿态角速度
+..\USER_BSP\Src\robot.c(697): warning:  #177-D: variable "wz"  was declared but never referenced
+  	float wx,wy,wz;	//姿态角速度
+..\USER_BSP\Src\robot.c(698): warning:  #177-D: variable "Target_wx"  was declared but never referenced
+  	float Target_wx,Target_wy,Target_wz;	//目标姿态角速度
+..\USER_BSP\Src\robot.c(698): warning:  #177-D: variable "Target_wy"  was declared but never referenced
+  	float Target_wx,Target_wy,Target_wz;	//目标姿态角速度
+..\USER_BSP\Src\robot.c(698): warning:  #177-D: variable "Target_wz"  was declared but never referenced
+  	float Target_wx,Target_wy,Target_wz;	//目标姿态角速度
+..\USER_BSP\Src\robot.c(699): warning:  #177-D: variable "Target_Yaw"  was declared but never referenced
+  	float Target_Yaw;	//目标偏航角
+..\USER_BSP\Src\robot.c(700): warning:  #177-D: variable "ax"  was declared but never referenced
+  	float ax,ay,az;		//加速度
+..\USER_BSP\Src\robot.c(700): warning:  #177-D: variable "ay"  was declared but never referenced
+  	float ax,ay,az;		//加速度
+..\USER_BSP\Src\robot.c(700): warning:  #177-D: variable "az"  was declared but never referenced
+  	float ax,ay,az;		//加速度
+..\USER_BSP\Src\robot.c(1006): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  	F_G[0] = - m_s * 
+ * sin(deg2rad(theta));
+..\USER_BSP\Src\robot.c(1007): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  	F_G[1] =   m_s * 
+ * sin(deg2rad(phi)) * cos(deg2rad(theta));
+..\USER_BSP\Src\robot.c(1008): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  	F_G[2] =   m_s * 
+ * cos(deg2rad(phi)) * cos(deg2rad(theta));
+..\USER_BSP\Src\robot.c(1010): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  	G_Torque[0] = 0.001*(y_c * F_G[2] -z_c*F_G[1]);
+..\USER_BSP\Src\robot.c(1011): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  	G_Torque[1] = 0.001*(z_c * F_G[0] -x_c*F_G[2]);
+..\USER_BSP\Src\robot.c(1012): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  	G_Torque[2] = 0.001*(x_c * F_G[1] -y_c*F_G[0]);
+..\USER_BSP\Src\robot.c(1013): warning:  #940-D: missing return statement at end of non-void function "Cal_G_Torque" 
+  }
+..\USER_BSP\Src\robot.c(954): warning:  #550-D: variable "delta_sigma_rad"  was set but never used
+  	float delta_sigma_rad,	//两轮臂间夹角
+..\USER_BSP\Src\robot.c(956): warning:  #550-D: variable "land_angle"  was set but never used
+  		  land_angle;		//着陆吸附角
+..\USER_BSP\Src\robot.c(1033): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  	FCR.Pos_x += 0.7*MTF01.velocity_x*delta_time;// + 0.3*IMU.ay*delta_time*delta_time ;
+..\USER_BSP\Src\robot.c(1034): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  	FCR.Pos_y += 0.7*MTF01.velocity_y*delta_time;// + 0.3*IMU.ax*delta_time*delta_time ;;
+..\USER_BSP\Src\robot.c(1062): warning:  #940-D: missing return statement at end of non-void function "Reset_ZeroPoint" 
+  }
+..\USER_BSP\Src\robot.c(1621): warning:  #1-D: last line of file ends without a newline
+  }
+..\USER_BSP\Src\robot.c: 41 warnings, 0 errors
+compiling alorithm.c...
+..\USER_BSP\Src\alorithm.c(141): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  	x_middle = (x_min+x_max)/2.0;
+..\USER_BSP\Src\alorithm.c(142): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  	y_middle = (y_min+y_max)/2.0;
+..\USER_BSP\Src\alorithm.c(150): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  	return angle*
+i/180.0;
+..\USER_BSP\Src\alorithm.c(155): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  	return angle*180.0/Pi;
+..\USER_BSP\Src\alorithm.c(83): warning:  #177-D: function "Integral_Clear"  was declared but never referenced
+  static void Integral_Clear(PID * pid)
+..\USER_BSP\Src\alorithm.c: 5 warnings, 0 errors
+compiling Feetech_Servo.c...
+compiling hardware.c...
+..\USER_BSP\Src\hardware.c(39): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  	if(board.battery_voltage <
+attery_Min)
+..\USER_BSP\Src\hardware.c: 1 warning, 0 errors
+compiling Receiver.c...
+compiling freertos.c...
+compiling ringbuffer.c...
+compiling Dshot600.c...
+compiling PWM_Servo.c...
+compiling hal_kmd_interface.c...
+..\USER_BSP\KmdFoc\src\hal_kmd_interface.c(30): warning:  #940-D: missing return statement at end of non-void function "kmd_interface_transmit" 
+  }
+..\USER_BSP\KmdFoc\src\hal_kmd_interface.c(36): warning:  #940-D: missing return statement at end of non-void function "kmd_interface_receive_callback" 
+  }
+..\USER_BSP\KmdFoc\src\hal_kmd_interface.c: 2 warnings, 0 errors
+compiling ws2812Frame.c...
+..\USER_BSP\Src\ws2812Frame.c(33): warning:  #177-D: variable "temp"  was declared but never referenced
+      uint8_t temp[24] = {0};
+..\USER_BSP\Src\ws2812Frame.c: 1 warning, 0 errors
+compiling PressureSensor.c...
+..\USER_BSP\Src\PressureSensor.c(63): warning:  #177-D: variable "SUM"  was declared but never referenced
+  							uint8_t  SUM = 0;
+..\USER_BSP\Src\PressureSensor.c(128): warning:  #550-D: variable "CRC_H"  was set but never used
+  		uint8_t CRC_H,CRC_L;
+..\USER_BSP\Src\PressureSensor.c(128): warning:  #550-D: variable "CRC_L"  was set but never used
+  		uint8_t CRC_H,CRC_L;
+..\USER_BSP\Src\PressureSensor.c: 3 warnings, 0 errors
+compiling mtf01.c...
+compiling MTF01Sensor.c...
+..\USER_BSP\Src\MTF01Sensor.c(64): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  									MTF01.velocity_x = 0.001*(float)MTF01.flow_x * (float)MTF01.distance;
+..\USER_BSP\Src\MTF01Sensor.c(65): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  									MTF01.velocity_y = 0.001*(float)MTF01.flow_y * (float)MTF01.distance;
+..\USER_BSP\Src\MTF01Sensor.c(73): warning:  #1-D: last line of file ends without a newline
+  }
+..\USER_BSP\Src\MTF01Sensor.c: 3 warnings, 0 errors
+compiling KmdFocTask.c...
+linking...
+Program Size: Code=51436 RO-data=1144 RW-data=616 ZI-data=25800  
+FromELF: creating hex file...
+"Crawler_V1\Crawler_V1.axf" - 0 Error(s), 62 Warning(s).
+Build Time Elapsed:  00:00:23

@@ -1,0 +1,6 @@
+{
+    "files.associations": {
+        "pwm_servo.h": "c",
+        "robot.h": "c"
+    }
+}

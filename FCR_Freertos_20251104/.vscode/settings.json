@@ -1,0 +1,6 @@
+{
+    "files.associations": {
+        "feetech_servo.h": "c",
+        "wit_imu.h": "c"
+    }
+}
