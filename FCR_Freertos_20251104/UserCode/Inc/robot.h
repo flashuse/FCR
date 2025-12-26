@@ -20,7 +20,7 @@
 #define untouch 0
 
 // 飞行动力参数
-#define Wx_Min -200.0f	
+#define Wx_Min -200.0f	// 角加速度
 #define Wx_Max 200.0f
 
 #define Wy_Min -200.0f
@@ -29,7 +29,7 @@
 #define Wz_Min -200.0f
 #define Wz_Max 200.0f
 
-#define Flight_Vx_Max  200	//速度
+#define Flight_Vx_Max  200	//线速度
 #define Flight_Vx_Min -200
 
 #define Flight_Vy_Max  200
@@ -41,7 +41,7 @@
 #define Flight_Vz_Max  200
 #define Flight_Vz_Min -200
 
-#define Ax_Min -200.0f	//加速度
+#define Ax_Min -200.0f	//线加速度
 #define Ax_Max 200.0f
 
 #define Ay_Min -200.0f
@@ -50,7 +50,7 @@
 #define Az_Min -200.0f
 #define Az_Max 200.0f
 
-#define Roll_Max  45	//姿态
+#define Roll_Max  45	//姿态角
 #define Roll_Min -45
 
 #define Pitch_Max  45

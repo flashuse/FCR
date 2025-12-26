@@ -79,5 +79,9 @@ extern PID Flight_z_PID;
 extern  PID Motor_Velocity_PID[4];
 extern  PID Motor_Position_PID[4];
 
+extern float Wx_Ki_Origin;
+extern float Wy_Ki_Origin;
+extern float Wz_Ki_Origin;
+
 #endif
 

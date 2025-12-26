@@ -92,7 +92,7 @@ void MX_FREERTOS_Init(void) {
 
   /* USER CODE END Init */
 
-  /* USER CODE BEGIN RTOS_MUTEX */
+  /* USER CODE BEGIN RTOS_MUTEX */  
   /* add mutexes, ... */
   /* USER CODE END RTOS_MUTEX */
 

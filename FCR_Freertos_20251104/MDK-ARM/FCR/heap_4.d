@@ -1,0 +1,13 @@
+fcr\heap_4.o: ../Middlewares/Third_Party/FreeRTOS/Source/portable/MemMang/heap_4.c
+fcr\heap_4.o: D:\Keil\ARM\ARMCC\Bin\..\include\stdlib.h
+fcr\heap_4.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
+fcr\heap_4.o: D:\Keil\ARM\ARMCC\Bin\..\include\stddef.h
+fcr\heap_4.o: D:\Keil\ARM\ARMCC\Bin\..\include\stdint.h
+fcr\heap_4.o: ../Core/Inc/FreeRTOSConfig.h
+fcr\heap_4.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h
+fcr\heap_4.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/portable.h
+fcr\heap_4.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/deprecated_definitions.h
+fcr\heap_4.o: ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F/portmacro.h
+fcr\heap_4.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/mpu_wrappers.h
+fcr\heap_4.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/task.h
+fcr\heap_4.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/list.h

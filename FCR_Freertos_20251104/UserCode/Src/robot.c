@@ -2,17 +2,16 @@
 
 #define g 9.81f
 #define Least_Throttle 800
-#define M_z_Mode 0
 
 //cycle 
 long unsigned long last_Velocity_Cycle_time;
-long unsigned long Velocity_Cycle_time =20;
+long unsigned long Velocity_Cycle_time =10;
 
 long unsigned long last_Angle_Cycle_time;
 long unsigned long Angle_Cycle_time =4;
 
 long unsigned long last_Angle_Rate_Cycle_time;
-long unsigned long Angle_Rate_Cycle_time=1;
+long unsigned long Angle_Rate_Cycle_time=2;
 
 long unsigned long last_Chassis_Cycle_time;
 long unsigned long Chassis_Cycle_time=10;
@@ -22,13 +21,11 @@ long unsigned long l_wb_time;
 // 状态标志使能
 uint8_t Operation_Mode = Hybrid_Mode;
 uint8_t Enable;
-uint8_t Enable_ChassisArm;
 uint8_t Enable_ChassisArm_rear;
 uint8_t Enable_ChassisArm_front;
-uint8_t Enable_MagnetArm;
 uint8_t Enable_MagnetArm_rear;
 uint8_t Enable_MagnetArm_front;
-uint8_t ClimbingType =Plane;
+uint8_t ClimbingType = Plane;
 
 // Status Climbing status
 uint8_t Flag_InnerCorner =0; //0: before transit   1: front passing 2:front pass finished 3: rear_passing 4: rear pass finished
@@ -65,10 +62,6 @@ uint8_t d_FL,d_FR,d_RL,d_RR;
 //轮臂转角
 float sigma1;
 float sigma2;
-float sigma1_now;
-float sigma2_now;
-float dot_sigma1_now;	
-float dot_sigma2_now;
 
 //前后轮轴距
 double l_wb;	
@@ -116,35 +109,31 @@ float Height_Zero=0;
 //*****************************************遥控使能映射*********************************
 void Control_Map()
 {
-	//遥控驱动使能	
-	Enable = (SBUS_Channel[4]>SBUS_Channel_Middle)?1:0;
-	
+	//驱动使能	
+	Enable = (SBUS_Channel[4]>SBUS_Channel_Middle)?1:0;	
 	Enable_MagnetArm_front = (SBUS_Channel[5]>SBUS_Channel_Middle+200)?0:1;
-	Enable_MagnetArm_rear = (SBUS_Channel[5]>SBUS_Channel_Middle+200)?0:1;
-	
+	Enable_MagnetArm_rear = (SBUS_Channel[5]>SBUS_Channel_Middle+200)?0:1;	
 	Enable_ChassisArm_front = (SBUS_Channel[5]>SBUS_Channel_Middle+200)?0:1;
 	Enable_ChassisArm_rear = (SBUS_Channel[5]>SBUS_Channel_Middle+200)?0:1;
+		
+	//爬行、混合、飞行模式选择
+	if(SBUS_Channel[6]>SBUS_Channel_Middle+200)
+	{Operation_Mode = Climbing_Mode;}
+	else	if(SBUS_Channel[6]<SBUS_Channel_Middle-200)
+	{Operation_Mode = Flying_Mode;}
+	else
+	{Operation_Mode = Hybrid_Mode;}
+
+	sigma_mid = map(SBUS_Channel[11],SBUS_Channel_Min,SBUS_Channel_Max,-90,90) ;   //轮臂角平分线摆转角度
+	sigma_mid_delta = map(SBUS_Channel[8],SBUS_Channel_Min,SBUS_Channel_Max,30,270) ;    //轮臂间夹角
+	adsorb = map(SBUS_Channel[10],SBUS_Channel_Min,SBUS_Channel_Max,-1023,1023) ;    	// 磁铁吸附角度偏移
+	adsorb_rear = adsorb;
+	adsorb_front = adsorb;
 	
 	//机体速度遥控		
 	FCR.Vw = FCR.Sensity_Vw * map_withDeadband(SBUS_Channel[3],SBUS_Channel_Min,SBUS_Channel_Max,-35.0,35.0,SBUS_Deadband);
 	FCR.Vy = FCR.Sensity_Vy * map_withDeadband(SBUS_Channel[1],SBUS_Channel_Min,SBUS_Channel_Max,-1.0,1.0,SBUS_Deadband);
-    
-    
-	//爬行、混合、飞行模式选择
-	if(SBUS_Channel[6]>SBUS_Channel_Middle+200)
-	Operation_Mode = Climbing_Mode;
-	else	if(SBUS_Channel[6]<SBUS_Channel_Middle-200)
-	Operation_Mode = Flying_Mode;
-	else
-	Operation_Mode = Hybrid_Mode;
-		
-	sigma_mid= map(SBUS_Channel[11],SBUS_Channel_Min,SBUS_Channel_Max,-90,90) ;   //轮臂角平分线摆转角度
-	sigma_mid_delta= map(SBUS_Channel[8],SBUS_Channel_Min,SBUS_Channel_Max,30,100) ;    //轮臂间夹角
 
-	adsorb= map(SBUS_Channel[10],SBUS_Channel_Min,SBUS_Channel_Max,-1023,1023) ;    	// 磁铁吸附角度偏移
-	adsorb_rear = adsorb;
-	adsorb_front = adsorb;
-	
 	//爬行类型选择(平面、外角、内角、板边缘)
 	// SBUS_SPx must be front ,or it will calculate wrong
 	if(fabs(SBUS_SP1-(float)SBUS_Channel[7])<SBUS_Error)
@@ -160,7 +149,6 @@ void Control_Map()
 	
 	if(ClimbingType == Plane)	//平面爬行使能
 	{
-//		sigma_mid+=90;
 		Enable_MagnetArm_front =1;
 		Enable_MagnetArm_rear =1;
 		Flag_InnerCorner =0;
@@ -168,7 +156,6 @@ void Control_Map()
 
 	if(ClimbingType == OutsideCorner)	//外角过渡使能
 	{
-//		sigma_mid = 90 - sigma_mid_delta/2.0f  + map(SBUS_Channel[11],SBUS_Channel_Min,SBUS_Channel_Max,-45,45) ;
 		Enable_MagnetArm_front =0;
 		Enable_MagnetArm_rear =0;
 		Flag_InnerCorner =0;
@@ -176,31 +163,30 @@ void Control_Map()
 
 	if(ClimbingType == InnerCorner)	//内角过渡状态转移使能
 	{
-//		sigma_mid = 90 - sigma_mid_delta/2.0f + map(SBUS_Channel[11],SBUS_Channel_Min,SBUS_Channel_Max,-45,45) ;
 		Enable_MagnetArm_front =0;
 		Enable_MagnetArm_rear =0;
 		static long unsigned long InnerCorner_runtime;
         
-        if(d_FL==touch && d_FR == touch && Flag_InnerCorner ==0)    //内角状态机切换
+		if(d_FL==touch && d_FR == touch && Flag_InnerCorner ==0)    //内角状态机切换
 		{
 			Flag_InnerCorner =1;
 			InnerCorner_runtime = board.run_time;
 		}
-		if(d_FL==untouch && d_FR == untouch && Flag_InnerCorner ==1 && (board.run_time-InnerCorner_runtime)>1000)
+		if(d_FL==untouch && d_FR == untouch && Flag_InnerCorner ==1 && (board.run_time - InnerCorner_runtime > 300))
 		{
-			Flag_InnerCorner =2;
+			Flag_InnerCorner =2; 
 		}
-		if(d_RL == touch && Flag_InnerCorner ==2)
+		if(d_RL == touch && d_RR == touch && Flag_InnerCorner ==2)
 		{
 			Flag_InnerCorner =3;
 			InnerCorner_runtime = board.run_time;
 		}
-		if(d_RL==untouch && Flag_InnerCorner ==3 && (board.run_time-InnerCorner_runtime)>2000)
+		if(d_RL==untouch && d_RR==untouch && Flag_InnerCorner ==3)
 		{
 			Flag_InnerCorner =4;
 		}
 
-		if(Flag_InnerCorner ==1)	//针对不同的内角过渡状态使能
+		if(Flag_InnerCorner == 1)	//针对不同的内角过渡状态使能
 		{
 			Enable_MagnetArm_front =1;
 			plane_trans_front=1023;
@@ -252,7 +238,6 @@ void Control_Map()
 
 	if(ClimbingType == Edge)	//板边缘过渡使能
 	{
-//		sigma_mid = 90 - sigma_mid_delta/2.0f  + map(SBUS_Channel[11],SBUS_Channel_Min,SBUS_Channel_Max,-90,90) ;
 		Enable_MagnetArm_front =0;
 		Enable_MagnetArm_rear =0;
 		Flag_InnerCorner =0;
@@ -260,8 +245,8 @@ void Control_Map()
 		Hybrid_Tilt_Angle= -IMU.Total_Roll + sigma_mid;
 		Hybrid_Rotor_Thrust = map(SBUS_Channel[2],SBUS_Channel_Min,SBUS_Channel_Max,Thrust_Rotor_Min,Thrust_Rotor_Max);
 
-		Enable_ChassisArm_front =1;
-        Enable_ChassisArm_rear =1;
+		Enable_ChassisArm_front =0;
+    Enable_ChassisArm_rear =0;
 	}
 	else
 	{
@@ -277,12 +262,12 @@ void Vehicle_Control(float CH1,float CH2,float CH3 ,float CH4)
 	if(!Enable || Operation_Mode!=Flying_Mode)  // 未使能或非飞行模式下，pid积分置0
 	{
 		Reset_ZeroPoint(100); 	//采样100次取平均值测量机体姿态和高度
-
-		Robot_Wx_PID.Integral = 0;  //角速度pid
+ 
+		Robot_Wx_PID.Integral = 0;  // 飞行角速度pid
 		Robot_Wy_PID.Integral = 0;
 		Robot_Wz_PID.Integral = 0;
 
-		Robot_Pitch_PID.Integral = 0;   // 角度pid
+		Robot_Pitch_PID.Integral = 0;   // 飞行角度pid
 		Robot_Roll_PID.Integral = 0;
 		Robot_Yaw_PID.Integral = 0;
 		
@@ -292,32 +277,29 @@ void Vehicle_Control(float CH1,float CH2,float CH3 ,float CH4)
 		Motor_Velocity_PID[3].Integral = 0;
 	}
 	
-	if(Operation_Mode != Climbing_Mode)	//飞行或混合模式下
+	if(Operation_Mode == Flying_Mode || Operation_Mode == Hybrid_Mode)	//飞行或混合模式下
 	{
 		 F_z = map(SBUS_Channel[2],SBUS_Channel_Min,SBUS_Channel_Max,F_z_min,F_z_max);
 
 		//机体速度环控制周期，根据遥控器的输入信号实时调整目标飞行速度
-		if(board.run_time-last_Velocity_Cycle_time>Velocity_Cycle_time)	//大于一个运行周期才采样
-		{
-			Target_Flight_Vx = map_withDeadband(SBUS_Channel[1],SBUS_Channel_Min,SBUS_Channel_Max,Flight_Vx_Min,Flight_Vx_Max,SBUS_Deadband);
-			Target_Flight_Vy = map_withDeadband(SBUS_Channel[0],SBUS_Channel_Min,SBUS_Channel_Max,Flight_Vy_Min,Flight_Vy_Max,SBUS_Deadband);
-			last_Velocity_Cycle_time = board.run_time;
-		}	
+//		if(board.run_time-last_Velocity_Cycle_time>Velocity_Cycle_time)	
+//		{
+//			Target_Flight_Vx = map_withDeadband(SBUS_Channel[1],SBUS_Channel_Min,SBUS_Channel_Max,Flight_Vx_Min,Flight_Vx_Max,SBUS_Deadband);
+//			Target_Flight_Vy = map_withDeadband(SBUS_Channel[0],SBUS_Channel_Min,SBUS_Channel_Max,Flight_Vy_Min,Flight_Vy_Max,SBUS_Deadband);
+//			last_Velocity_Cycle_time = board.run_time;
+//		}
 
 		//机体角度环控制周期，根据目前飞行速度实时计算目标飞行姿态
 		if(board.run_time-last_Angle_Cycle_time>Angle_Cycle_time)
 		{
-			Flight_Vx_PID.Measure = MTF01.velocity_x;
-			Flight_Vy_PID.Measure = MTF01.velocity_y;
-			
-//			Target_Roll  = Flight_Vx_PID.f_cal_pid_I(&Flight_Vx_PID,Target_Flight_Vx,Flight_Vx_PID.Measure) + K_theta_p*(-theta_p);
-            Target_Roll  = Flight_Vx_PID.f_cal_pid_I(&Flight_Vx_PID,Target_Flight_Vx,Flight_Vx_PID.Measure);
-			Target_Pitch = Flight_Vy_PID.f_cal_pid_I(&Flight_Vy_PID,Target_Flight_Vy,Flight_Vy_PID.Measure);
-			Target_Yaw = map(SBUS_Channel[3],SBUS_Channel_Min,SBUS_Channel_Max,-100,100)+ Mechanical_Zero[2];
-			
-			//Target_Roll = map(SBUS_Channel[1],SBUS_Channel_Min,SBUS_Channel_Max,-45,45)+ K_theta_p*(-theta_p);
-			//Target_Pitch= map(SBUS_Channel[0],SBUS_Channel_Min,SBUS_Channel_Max,-45,45);
-			//Target_Yaw = 	map(SBUS_Channel[3],SBUS_Channel_Min,SBUS_Channel_Max,-100,100)+ Mechanical_Zero[2];
+//			Flight_Vx_PID.Measure = MTF01.velocity_x;
+//			Flight_Vy_PID.Measure = MTF01.velocity_y;			
+//			Target_Roll  = Flight_Vx_PID.f_cal_pid_I(&Flight_Vx_PID,Target_Flight_Vx,Flight_Vx_PID.Measure);
+//			Target_Pitch = Flight_Vy_PID.f_cal_pid_I(&Flight_Vy_PID,Target_Flight_Vy,Flight_Vy_PID.Measure);
+//			Target_Yaw = map(SBUS_Channel[3],SBUS_Channel_Min,SBUS_Channel_Max,-100,100)+ Mechanical_Zero[2];
+			Target_Roll = map_withDeadband(SBUS_Channel[1],SBUS_Channel_Min,SBUS_Channel_Max,Roll_Min,Roll_Max,SBUS_Deadband);
+			Target_Pitch = map_withDeadband(SBUS_Channel[0],SBUS_Channel_Min,SBUS_Channel_Max,Pitch_Min,Pitch_Max,SBUS_Deadband);
+			Target_Yaw = map(SBUS_Channel[3],SBUS_Channel_Min,SBUS_Channel_Max,-90,90)+ Mechanical_Zero[2];
 			
 			last_Angle_Cycle_time = board.run_time;	
 		}
@@ -326,7 +308,7 @@ void Vehicle_Control(float CH1,float CH2,float CH3 ,float CH4)
 		{
 			if(Operation_Mode==Hybrid_Mode)
 			{
-				//混驱角度环输出
+				//混驱角度环输出      
 				Target_wx = map_withDeadband(SBUS_Channel[1],SBUS_Channel_Min,SBUS_Channel_Max,-200,200,SBUS_Deadband);
 				Target_wy = map_withDeadband(SBUS_Channel[0],SBUS_Channel_Min,SBUS_Channel_Max,-200,200,SBUS_Deadband);
 				Target_wz = map_withDeadband(SBUS_Channel[3],SBUS_Channel_Min,SBUS_Channel_Max,-100,100,SBUS_Deadband);
@@ -344,38 +326,49 @@ void Vehicle_Control(float CH1,float CH2,float CH3 ,float CH4)
 		//根据模式计算力矩大小
 		if(Operation_Mode==Hybrid_Mode)
 		{
-            //混合驱动角速度环输出
+			//混合驱动角速度输出
 			M_y = map_withDeadband(SBUS_Channel[1],SBUS_Channel_Min,SBUS_Channel_Max,M_z_min/2,M_z_max/2,SBUS_Deadband);
 			M_x = map_withDeadband(SBUS_Channel[0],SBUS_Channel_Min,SBUS_Channel_Max,M_x_min/4,M_x_max/4,SBUS_Deadband);
 			M_z = map_withDeadband(SBUS_Channel[3],SBUS_Channel_Min,SBUS_Channel_Max,M_y_min,M_y_max,SBUS_Deadband);
-			//M_z = Robot_Wz_PID.f_cal_pid_I(&Robot_Wz_PID,Target_wz,IMU.wz_filted);
-			//M_z=	map(SBUS_Channel[3],SBUS_Channel_Min,SBUS_Channel_Max,M_z_min/2,M_z_max/2);		
-			//M_x = map(SBUS_Channel[0],SBUS_Channel_Min,SBUS_Channel_Max,M_x_min,M_x_max);
-			//M_y = map(SBUS_Channel[1],SBUS_Channel_Min,SBUS_Channel_Max,M_y_min,M_y_max);
 		}
 		else
 		{
-            //飞行角速度环输出
-//			M_y = Robot_Wx_PID.f_cal_pid_I(&Robot_Wx_PID,Target_wx,IMU.wx_filted) + K_FF_Tau_G[1]*G_Torque[1];//M_y --> IMU w x
-            M_y = Robot_Wx_PID.f_cal_pid_I(&Robot_Wx_PID,Target_wx,-IMU.wx_filted);
-			M_x = Robot_Wy_PID.f_cal_pid_I(&Robot_Wy_PID,Target_wy,IMU.wy_filted);//M_x --> IMU wy
+			//飞行角速度环输出
+			if( (F_z < (0.2f * (m_e + 2.f * m_r + m_w1 + m_w2) * g)) || (Target_wx + IMU.wx_filted) > 150.f )
+			{
+				Robot_Wx_PID.Ki = 0.f;
+				Robot_Wx_PID.Integral = 0.f;
+			}	
+			if( (F_z < (0.2f * (m_e + 2.f * m_r + m_w1 + m_w2) * g)) || (Target_wy - IMU.wy_filted) > 150.f )
+			{
+				Robot_Wy_PID.Ki = 0.f;
+				Robot_Wy_PID.Integral = 0.f;
+			}
+			if( (F_z < (0.2f * (m_e + 2.f * m_r + m_w1 + m_w2) * g)) || (Target_wz - IMU.wz_filted) > 150.f )
+			{
+				Robot_Wz_PID.Ki = 0.f;
+				Robot_Wz_PID.Integral = 0.f;
+			}
+
+			M_y = Robot_Wx_PID.f_cal_pid_I(&Robot_Wx_PID,Target_wx,-IMU.wx_filted);
+			M_x = Robot_Wy_PID.f_cal_pid_I(&Robot_Wy_PID,Target_wy,IMU.wy_filted);
 			M_z = Robot_Wz_PID.f_cal_pid_I(&Robot_Wz_PID,Target_wz,IMU.wz_filted);
-			//M_z =0;
+			
+			Robot_Wx_PID.Ki = Wx_Ki_Origin;
+			Robot_Wy_PID.Ki = Wy_Ki_Origin;
+			Robot_Wz_PID.Ki = Wz_Ki_Origin;
 		}
 
-		//if(fabs(Target_wz)<0.01) M_z =0;
-		//if(fabs(Target_wx)<0.01) M_x =0;
-		//if(fabs(M_y)<0.01) M_y =0;
-
+		
 		if(F_z<0) F_z=0.001;
 
-		// Bicopter reverse dynamic
-		F_Tx[0] = -(M_z/2)/L_X -(M_y/2)/L_H ;	//旋翼x方向推力
+		// 倾转双旋翼逆动力学
+		F_Tx[0] = -(M_z/2)/L_X -(M_y/2)/L_H ;	//F_Tx：旋翼x方向推力
 		F_Tx[1] =  (M_z/2)/L_X -(M_y/2)/L_H ;	
 
 		if(M_x<0)
 		{
-			F_Tz[0] = F_z/2 + fabs(M_x/L_H);    //旋翼z方向推力
+			F_Tz[0] = F_z/2 + fabs(M_x/L_H);    //F_Tz：旋翼z方向推力
 			F_Tz[1] = F_z/2 ;
 		}
 		else if(M_x>0)
@@ -390,24 +383,19 @@ void Vehicle_Control(float CH1,float CH2,float CH3 ,float CH4)
 		}
 
 		// 倾转旋翼逆动力学，根据升力分量计算倾斜角度和电机推力
-		//左倾转舵机	
 		Tilt_Angle[0] = (180./Pi)*atan2(F_Tz[0],F_Tx[0])-90;
-		//右倾转舵机		
 		Tilt_Angle[1] = (180./Pi)*atan2(F_Tz[1],F_Tx[1])-90;
-		//左旋翼电机	
-		Thrust[0] = sqrt(F_Tx[0]*F_Tx[0] + F_Tz[0]*F_Tz[0]) ;
-		//右旋翼电机	
-		Thrust[1] = sqrt(F_Tx[1]*F_Tx[1] + F_Tz[1]*F_Tz[1]) ;
+		
+		Tilt_Angle[0] = (Tilt_Angle[0] > MaxTilt) ? MaxTilt : (Tilt_Angle[0] < -MaxTilt) ? -MaxTilt : Tilt_Angle[0];
+		Tilt_Angle[1] = (Tilt_Angle[1] > MaxTilt) ? MaxTilt : (Tilt_Angle[1] < -MaxTilt) ? -MaxTilt : Tilt_Angle[1];
 
-   		//Thrust = 0.4112*throttle - 5.9727;
-		//throttle =(Thrust+5.9727)/0.4112 	
+		Thrust[0] = sqrt(F_Tx[0]*F_Tx[0] + F_Tz[0]*F_Tz[0]) ;
+		Thrust[1] = sqrt(F_Tx[1]*F_Tx[1] + F_Tz[1]*F_Tz[1]) ;
 			
 		// 推力映射到旋翼电机油门值
 		Rotor_Speed[0] = map(Thrust[0],Thrust_Rotor_Min,Thrust_Rotor_Max,48,2047);
 		Rotor_Speed[1] = map(Thrust[1],Thrust_Rotor_Min,Thrust_Rotor_Max,48,2047);
 
-		//Rotor_Speed[0] = map((Thrust[0]+5.9727)/0.4112 ,0,100,48,2047);
-		//Rotor_Speed[1] = map((Thrust[0]+5.9727)/0.4112 ,0,100,48,2047);
 	}	
 	else
 	{
@@ -429,16 +417,9 @@ void Vehicle_Control(float CH1,float CH2,float CH3 ,float CH4)
 	sigma2 = sigma_mid-sigma_mid_delta/2.0f;
 	
 	//轮臂目标角度位置输入映射
-//    ArmServo[0].Target_Position =map(sigma2,0,180,3466,3466-2047) ;
-//    ArmServo[1].Target_Position =map(sigma1,0,180,277,277+2047) ;
-
-    ArmServo[0].Target_Position =map(sigma2,-90,90,2047+1024,2047-1024);
-	ArmServo[1].Target_Position =map(sigma1,-90,90,2047-1024,2047+1024);
+	ArmServo[0].Target_Position =map(sigma2,-135,135,2047+1536,2047-1536);
+	ArmServo[1].Target_Position =map(sigma1,-135,135,2047-1536,2047+1536);
 	
-	//轮臂当前角度位置反馈
-//	sigma1_now = map(ArmServo[1].Real_Position,277,277+2047,0,180) ;
-//	sigma2_now = map(ArmServo[0].Real_Position,3466,3466-2047,0,180) ;
-
 	//轮臂角度变化磁铁仍保持壁面法向
 	gama1 =sigma_mid_delta/2.0f;
 	gama2 =sigma_mid_delta/2.0f;
@@ -448,14 +429,14 @@ void Vehicle_Control(float CH1,float CH2,float CH3 ,float CH4)
 		//前磁铁
 		ArmServo[2].Target_Position = 2047 - map(gama1,0,180,0,2047) + adsorb_front + plane_trans_front; 
 		//后磁铁
-		ArmServo[3].Target_Position = 2047 - map(gama2,0,180,0,2047) - adsorb_rear - plane_trans_rear + 100; 
+		ArmServo[3].Target_Position = 2047 - map(gama2,0,180,0,2047) - adsorb_rear - plane_trans_rear; 
 	}
 	else
 	{
 		//前磁铁
 		ArmServo[2].Target_Position = 2047 - map(gama1,0,180,0,2047) + plane_trans_front; 
 		//后磁铁
-		ArmServo[3].Target_Position = 2047 - map(gama2,0,180,0,2047) - plane_trans_rear + 100; 
+		ArmServo[3].Target_Position = 2047 - map(gama2,0,180,0,2047) - plane_trans_rear; 
 	}
 
 	//光电开关
@@ -524,9 +505,9 @@ void Vehicle_Control(float CH1,float CH2,float CH3 ,float CH4)
 	//倾转PWM舵机驱动
     if(Enable)
     {
-        if(Operation_Mode == Climbing_Mode)
+        if(Operation_Mode == Climbing_Mode)	//爬行倾转角设置
         {
-            if(ClimbingType == Edge)    //爬行倾转角设置
+            if(ClimbingType == Edge)    //薄板边缘
             {
                 RotorSpinServo[0].SetAngle(&RotorSpinServo[0],90 + (180-Hybrid_Tilt_Angle) );
                 RotorSpinServo[1].SetAngle(&RotorSpinServo[1],90 + (180-Hybrid_Tilt_Angle) );
@@ -541,21 +522,21 @@ void Vehicle_Control(float CH1,float CH2,float CH3 ,float CH4)
         if(Operation_Mode == Hybrid_Mode)   // 混驱倾转角设置
         {
             RotorSpinServo[0].SetAngle(&RotorSpinServo[0],90+Hybrid_Tilt_Angle);
-			RotorSpinServo[1].SetAngle(&RotorSpinServo[1],90+Hybrid_Tilt_Angle);
+						RotorSpinServo[1].SetAngle(&RotorSpinServo[1],90+Hybrid_Tilt_Angle);
         }
         
         if(Operation_Mode == Flying_Mode)   // 飞行倾转角设置
         {
             if(Rotor_Speed[0]>Least_Throttle && Rotor_Speed[1]>Least_Throttle)
-			{   
-				RotorSpinServo[0].SetAngle(&RotorSpinServo[0],-Tilt_Angle[0]+90);
-				RotorSpinServo[1].SetAngle(&RotorSpinServo[1],-Tilt_Angle[1]+90);
-			}
-			else
-			{
-				RotorSpinServo[0].SetAngle(&RotorSpinServo[0],90);
-				RotorSpinServo[1].SetAngle(&RotorSpinServo[1],90);
-			}
+						{   
+							RotorSpinServo[0].SetAngle(&RotorSpinServo[0],-Tilt_Angle[0]+90);
+							RotorSpinServo[1].SetAngle(&RotorSpinServo[1],-Tilt_Angle[1]+90);
+						}
+						else
+						{
+							RotorSpinServo[0].SetAngle(&RotorSpinServo[0],90);
+							RotorSpinServo[1].SetAngle(&RotorSpinServo[1],90);
+						}
         }
     }
 		

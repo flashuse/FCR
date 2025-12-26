@@ -18,6 +18,11 @@
  
  PID Motor_Velocity_PID[4];
  PID Motor_Position_PID[4];
+ 
+  float Wx_Ki_Origin = 0.f;
+  float Wy_Ki_Origin = 0.f;
+  float Wz_Ki_Origin = 0.f;
+
 
 //增量式PID计算
 static float I_PID_Cal(PID *pid, float Target, float Measure) 
@@ -25,9 +30,9 @@ static float I_PID_Cal(PID *pid, float Target, float Measure)
 	pid->Measure = Measure;
 	pid->Target = Target;
 	
-	pid->Last_Last_Error= pid->Last_Error;
+	pid->Last_Last_Error = pid->Last_Error;
 	pid->Last_Error	= pid->Error;
-	pid->Error = pid->Output_Dir*(pid->Target - pid->Measure);
+	pid->Error = pid->Output_Dir * (pid->Target - pid->Measure);
 
 	pid->Proportion 	= pid->Kp * (pid->Error - pid->Last_Error);	
 	pid->Integral  		= pid->Ki * (pid->Error);
@@ -173,8 +178,8 @@ uint8_t check_sum_cal_non(uint8_t rx_buffer[],uint8_t start_index,uint8_t length
 	check_sum = check_sum&0xFF;
 	return check_sum;
 }
-
-
+ 
+ 
 //初始化所有PID,PID参数初始化
 void All_PID_Init()
 {
@@ -211,30 +216,36 @@ void All_PID_Init()
 	IMU.wz_alpha =0.9;
 
 
-    //角速度环PID，角速度环最好没有积分 	
-//    Robot_Wx_PID.f_param_init(&Robot_Wx_PID,0.01,0.0,0,Wx_Max,Wx_Min,Wx_Max,Wx_Min,1);
+    // 角速度环PID	，在推力小于0.3mg和误差过大情况下，取消积分值
+//  Robot_Wx_PID.f_param_init(&Robot_Wx_PID,0.01,0.0,0,Wx_Max,Wx_Min,Wx_Max,Wx_Min,1);
 //	Robot_Wy_PID.f_param_init(&Robot_Wy_PID,0.01,0.0,0,Wy_Max,Wy_Min,Wy_Max,Wy_Min,-1);
 //	Robot_Wz_PID.f_param_init(&Robot_Wz_PID,0.009,0.0,0,M_z_max,M_z_min, M_z_max,M_z_min,1);
     
-	Robot_Wy_PID.f_param_init(&Robot_Wy_PID,0,0,0,Wy_Max,Wy_Min,Wy_Max,Wy_Min,-1);
-	Robot_Wz_PID.f_param_init(&Robot_Wz_PID,0,0,0,M_z_max,M_z_min, M_z_max,M_z_min,1);
-	Robot_Wx_PID.f_param_init(&Robot_Wx_PID,0.03,0,0,M_x_max,M_x_min,M_x_max,M_x_min,1);		
+		Robot_Wy_PID.f_param_init(&Robot_Wy_PID,0,0,0,Wy_Max,Wy_Min,Wy_Max,Wy_Min,-1);
+		Robot_Wz_PID.f_param_init(&Robot_Wz_PID,0,0,0,M_z_max,M_z_min, M_z_max,M_z_min,1);
+		Robot_Wx_PID.f_param_init(&Robot_Wx_PID,0.03,0,0,M_x_max,M_x_min,M_x_max,M_x_min,1);	
+
+		Wx_Ki_Origin = Robot_Wx_PID.Ki;
+		Wy_Ki_Origin = Robot_Wy_PID.Ki;
+		Wz_Ki_Origin = Robot_Wz_PID.Ki;	
  
-    //角度环PID
+    // 姿态环PID，只使用P控制 
 //	Robot_Roll_PID.f_param_init(&Robot_Roll_PID,2,0,0,Wx_Max,Wx_Min,Wx_Max,Wx_Min,1);
 //	Robot_Pitch_PID.f_param_init(&Robot_Pitch_PID,2,0,0,Wy_Max,Wy_Min,Wy_Max,Wy_Min,1);
 //	Robot_Yaw_PID.f_param_init(&Robot_Yaw_PID,1,0,2,Wz_Max,Wz_Min,Wz_Max,Wz_Min,1);
     
-    Robot_Roll_PID.f_param_init(&Robot_Roll_PID,3,0,0,Wx_Max,Wx_Min,Wx_Max,Wx_Min,1);
-	Robot_Pitch_PID.f_param_init(&Robot_Pitch_PID,0,0,0,Wy_Max,Wy_Min,Wy_Max,Wy_Min,1);
-	Robot_Yaw_PID.f_param_init(&Robot_Yaw_PID,0,0,0,Wz_Max,Wz_Min,Wz_Max,Wz_Min,1);
+    Robot_Roll_PID.f_param_init(&Robot_Roll_PID,2,0,0,Wx_Max,Wx_Min,Wx_Max,Wx_Min,1);
+		Robot_Pitch_PID.f_param_init(&Robot_Pitch_PID,2,0,0,Wy_Max,Wy_Min,Wy_Max,Wy_Min,1);
+		Robot_Yaw_PID.f_param_init(&Robot_Yaw_PID,1,0,0,Wz_Max,Wz_Min,Wz_Max,Wz_Min,1);
 
-    //速度环PID
-	Flight_Vx_PID.f_param_init(&Flight_Vx_PID,0.13,0,0,Roll_Max,Roll_Min,Roll_Max,Roll_Min,-1);
-	Flight_Vy_PID.f_param_init(&Flight_Vy_PID,0.02,0,0,Pitch_Max,Pitch_Min,Pitch_Max,Pitch_Min,1);
+    // 速度环PID
+//		Flight_Vx_PID.f_param_init(&Flight_Vx_PID,0.13,0,0,Roll_Max,Roll_Min,Roll_Max,Roll_Min,-1);
+//		Flight_Vy_PID.f_param_init(&Flight_Vy_PID,0.02,0,0,Pitch_Max,Pitch_Min,Pitch_Max,Pitch_Min,1);
 			
 //    Flight_Vx_PID.f_param_init(&Flight_Vx_PID,0,0,0,Roll_Max,Roll_Min,Roll_Max,Roll_Min,-1);
 //	  Flight_Vy_PID.f_param_init(&Flight_Vy_PID,0,0,0,Pitch_Max,Pitch_Min,Pitch_Max,Pitch_Min,1);
+
+
 	
 }
 

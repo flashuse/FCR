@@ -1,0 +1,15 @@
+fcr\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/event_groups.c
+fcr\event_groups.o: D:\Keil\ARM\ARMCC\Bin\..\include\stdlib.h
+fcr\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
+fcr\event_groups.o: D:\Keil\ARM\ARMCC\Bin\..\include\stddef.h
+fcr\event_groups.o: D:\Keil\ARM\ARMCC\Bin\..\include\stdint.h
+fcr\event_groups.o: ../Core/Inc/FreeRTOSConfig.h
+fcr\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h
+fcr\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/portable.h
+fcr\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/deprecated_definitions.h
+fcr\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F/portmacro.h
+fcr\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/mpu_wrappers.h
+fcr\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/task.h
+fcr\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/list.h
+fcr\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/timers.h
+fcr\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h
